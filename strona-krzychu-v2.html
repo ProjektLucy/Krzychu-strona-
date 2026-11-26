@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<!--
+  =====================================================================
+  STRONA DEMO v2 – trener personalny Gorlice (ciemny, "siłowniany" styl)
+  ---------------------------------------------------------------------
+  Budowa pliku:
+   1. <head>   – ustawienia, czcionki z Google Fonts, wszystkie style (CSS)
+   2. <body>   – treść, sekcja po sekcji
+   3. <script> – animacje przy przewijaniu, menu na telefonie, formularz
+  Kolory i czcionki są w zmiennych na górze CSS (:root) – tam zmieniasz wygląd całej strony.
+  =====================================================================
+-->
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Krzysztof Burkot – Trener personalny Gorlice</title>
+  <meta name="description" content="Trener personalny w Gorlicach. Treningi 1:1, prowadzenie online, redukcja i siła. Umów bezpłatną konsultację.">
+  <!-- theme-color = kolor paska przeglądarki na telefonie (czarny pasuje do strony) -->
+  <meta name="theme-color" content="#0a0a0b">
+
+  <!-- Czcionki z Google Fonts:
+       Oswald = wąska, mocna, "sportowa" do nagłówków; Inter = czytelna do tekstu.
+       Gdy nie ma internetu, przeglądarka użyje czcionek zapasowych z font-family. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* =================== 1. ZMIENNE (paleta i czcionki) =================== */
+    :root {
+      --czern: #0a0a0b;          /* główne tło – prawie czarne, nie "płaskie" #000 */
+      --czern2: #121214;         /* tło kart i sekcji naprzemiennych */
+      --czern3: #1b1b1f;         /* obramowania, linie */
+      --bialy: #f4f4f5;          /* główny tekst */
+      --szary: #9a9aa3;          /* tekst pomocniczy */
+      --ogien: #ff4d17;          /* AKCENT: pomarańczowo-czerwony, energia i wysiłek */
+      --ogien2: #ff9a1f;         /* jaśniejszy odcień do gradientów */
+      --gradient: linear-gradient(120deg, var(--ogien), var(--ogien2));
+      --naglowek: "Oswald", "Arial Narrow", Impact, sans-serif;
+      --tekst: "Inter", "Segoe UI", system-ui, sans-serif;
+      --zaokr: 14px;
+    }
+
+    /* =================== 2. PODSTAWY =================== */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--czern); color: var(--bialy); font-family: var(--tekst); line-height: 1.65; overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+    img, svg { display: block; }
+    .kontener { width: min(1160px, 92%); margin: 0 auto; position: relative; z-index: 1; }
+    section { padding: 110px 0; position: relative; }
+
+    /* Nagłówki: wąskie, wielkie litery – typowe dla marek sportowych */
+    h1, h2, h3 { font-family: var(--naglowek); text-transform: uppercase; letter-spacing: .01em; line-height: 1.02; }
+    h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin-bottom: 16px; }
+    .akcent { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }  /* tekst wypełniony gradientem */
+    .etykieta {
+      display: inline-flex; align-items: center; gap: 10px; font-size: .78rem; font-weight: 700;
+      letter-spacing: .22em; text-transform: uppercase; color: var(--ogien); margin-bottom: 14px;
+    }
+    .etykieta::before { content: ""; width: 28px; height: 2px; background: var(--ogien); }  /* kreska przed etykietą */
+    .opis { color: var(--szary); max-width: 600px; font-size: 1.05rem; }
+
+    /* Ziarno (grain) na całej stronie – półprzezroczysty szum z SVG, daje "premium" fakturę zamiast płaskiej czerni */
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: .05;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Pasek "demo" – usunąć w wersji dla klienta */
+    .demo { background: var(--ogien); color: #fff; text-align: center; font-size: .8rem; font-weight: 600; padding: 7px 12px; letter-spacing: .03em; }
+
+    /* =================== 3. PRZYCISKI =================== */
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px; padding: 16px 30px; border-radius: 6px;
+      font-family: var(--naglowek); font-size: 1.05rem; letter-spacing: .06em; text-transform: uppercase;
+      border: 0; cursor: pointer; transition: transform .25s, box-shadow .25s, background .25s;
+    }
+    .btn.glowny { background: var(--gradient); color: #fff; box-shadow: 0 10px 30px rgba(255, 77, 23, .35); }
+    .btn.glowny:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(255, 77, 23, .5); }
+    .btn.obrys { border: 1.5px solid rgba(255,255,255,.25); color: var(--bialy); background: transparent; }
+    .btn.obrys:hover { border-color: var(--ogien); color: var(--ogien); }
+    .btn .strzalka { transition: transform .25s; }
+    .btn:hover .strzalka { transform: translateX(4px); }
+
+    /* =================== 4. MENU =================== */
+    header {
+      position: sticky; top: 0; z-index: 50; transition: background .3s, border-color .3s;
+      border-bottom: 1px solid transparent;
+    }
+    header.przewiniete { background: rgba(10,10,11,.82); backdrop-filter: blur(14px); border-color: var(--czern3); }  /* klasa dodawana przez JS po przewinięciu */
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+    .logo { font-family: var(--naglowek); font-size: 1.35rem; letter-spacing: .04em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+    .logo i {   /* znak logo: kwadrat z literą K */
+      font-style: normal; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 6px;
+      background: var(--gradient); color: #fff; font-size: 1.15rem;
+    }
+    .menu { display: flex; align-items: center; gap: 30px; list-style: none; font-size: .9rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .menu a:not(.btn) { color: var(--szary); transition: color .2s; }
+    .menu a:not(.btn):hover { color: var(--bialy); }
+    .menu .btn { padding: 11px 20px; font-size: .9rem; }
+    .burger { display: none; background: none; border: 0; color: var(--bialy); font-size: 1.7rem; cursor: pointer; }
+
+    /* =================== 5. HERO =================== */
+    .hero { min-height: min(calc(100vh - 110px), 820px); display: flex; align-items: center; padding: 60px 0 100px; overflow: hidden; }
+    /* Poświata w tle – rozmyty pomarańczowy blask */
+    .poswiata { position: absolute; border-radius: 50%; filter: blur(110px); pointer-events: none; }
+    .hero .poswiata { width: 620px; height: 620px; background: rgba(255, 77, 23, .22); right: -160px; top: -120px; }
+    /* Delikatna siatka linii w tle – technicznie, "treningowo" */
+    .hero::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+      background-image: linear-gradient(var(--czern3) 1px, transparent 1px), linear-gradient(90deg, var(--czern3) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse at 70% 40%, #000 10%, transparent 70%);
+      -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 10%, transparent 70%);
+    }
+    .hero .kontener { display: grid; grid-template-columns: 1.15fr .85fr; gap: 50px; align-items: center; }
+    .hero h1 { font-size: clamp(3rem, 8vw, 6.4rem); margin-bottom: 24px; }
+    .hero p { color: var(--szary); font-size: 1.15rem; max-width: 520px; margin-bottom: 36px; }
+    .przyciski { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    /* Kadr na zdjęcie trenera – obecnie grafika zastępcza */
+    .kadr {
+      position: relative; aspect-ratio: 4/5; border-radius: 18px; overflow: hidden;
+      background: radial-gradient(circle at 50% 30%, #2a2a30, #121214 70%);
+      border: 1px solid var(--czern3);
+    }
+    .kadr::before {  /* pomarańczowy pas po skosie – motyw przewodni marki */
+      content: ""; position: absolute; width: 160%; height: 34%; left: -30%; bottom: 14%;
+      background: var(--gradient); transform: rotate(-12deg); opacity: .92;
+    }
+    .kadr .sylwetka { position: absolute; inset: 0; display: grid; place-items: center; }
+    .kadr .sylwetka svg { width: 46%; opacity: .55; }
+    .kadr small { position: absolute; top: 18px; left: 18px; font-size: .75rem; color: var(--szary); letter-spacing: .08em; text-transform: uppercase; }
+    .odznaka {   /* karteczka na zdjęciu */
+      position: absolute; left: -26px; bottom: 34px; background: rgba(18,18,20,.92); backdrop-filter: blur(8px);
+      border: 1px solid var(--czern3); border-radius: 12px; padding: 14px 18px; z-index: 2;
+      display: flex; gap: 12px; align-items: center;
+    }
+    .odznaka b { font-family: var(--naglowek); font-size: 1.6rem; color: var(--ogien); line-height: 1; }
+    .odznaka span { font-size: .8rem; color: var(--szary); line-height: 1.3; }
+
+    /* =================== 6. PASEK PRZEWIJANY (marquee) =================== */
+    .tasma { background: var(--gradient); transform: rotate(-1.5deg); margin: -30px -2% 0; padding: 16px 0; overflow: hidden; position: relative; z-index: 3; }
+    .tasma-ruch { display: flex; gap: 46px; width: max-content; animation: przewijanie 28s linear infinite; }
+    .tasma span { font-family: var(--naglowek); font-size: 1.4rem; text-transform: uppercase; letter-spacing: .06em; color: #fff; white-space: nowrap; }
+    .tasma span::after { content: "✦"; margin-left: 46px; opacity: .7; }
+    @keyframes przewijanie { to { transform: translateX(-50%); } }   /* treść jest zdublowana, więc -50% daje płynną pętlę */
+
+    /* =================== 7. LICZBY =================== */
+    .liczby { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--czern3); border-radius: var(--zaokr); background: var(--czern2); }
+    .liczby div { padding: 34px 26px; border-right: 1px solid var(--czern3); }
+    .liczby div:last-child { border-right: 0; }
+    .liczby b { font-family: var(--naglowek); font-size: 3rem; line-height: 1; display: block; }
+    .liczby span { color: var(--szary); font-size: .9rem; }
+
+    /* =================== 8. USŁUGI =================== */
+    .naglowek-sekcji { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin-bottom: 54px; flex-wrap: wrap; }
+    .uslugi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .usluga {
+      position: relative; background: var(--czern2); border: 1px solid var(--czern3); border-radius: var(--zaokr);
+      padding: 32px 26px 30px; overflow: hidden; transition: transform .3s, border-color .3s;
+    }
+    .usluga::after {   /* pomarańczowa linia, która "wjeżdża" po najechaniu myszką */
+      content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--gradient); transition: width .4s;
+    }
+    .usluga:hover { transform: translateY(-6px); border-color: #2c2c33; }
+    .usluga:hover::after { width: 100%; }
+    .usluga .nr { font-family: var(--naglowek); font-size: 3.4rem; color: transparent; -webkit-text-stroke: 1px #3a3a42; line-height: 1; margin-bottom: 24px; }  /* cyfra w obrysie */
+    .usluga h3 { font-size: 1.45rem; margin-bottom: 10px; }
+    .usluga p { color: var(--szary); font-size: .95rem; }
+
+    /* =================== 9. O MNIE =================== */
+    .omnie { background: var(--czern2); }
+    .omnie .kontener { display: grid; grid-template-columns: .9fr 1.1fr; gap: 70px; align-items: center; }
+    .omnie .kadr { aspect-ratio: 1/1.05; }
+    .omnie .kadr::before { bottom: auto; top: 10%; transform: rotate(10deg); height: 22%; }
+    .cytat { font-family: var(--naglowek); font-size: clamp(1.5rem, 2.6vw, 2rem); text-transform: uppercase; line-height: 1.2; border-left: 3px solid var(--ogien); padding-left: 20px; margin: 26px 0; }
+    .atuty { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 28px; }
+    .atuty li { display: flex; gap: 12px; align-items: start; font-size: .95rem; color: #d6d6da; }
+    .atuty li::before { content: ""; flex: 0 0 8px; height: 8px; margin-top: 8px; background: var(--ogien); transform: rotate(45deg); }  /* romb zamiast kropki */
+
+    /* =================== 10. PROCES (oś czasu) =================== */
+    .proces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; }
+    .proces::before { content: ""; position: absolute; top: 27px; left: 6%; right: 6%; height: 2px; background: linear-gradient(90deg, var(--ogien), var(--czern3)); }  /* linia łącząca kroki */
+    .krok { padding: 0 18px; text-align: center; position: relative; }
+    .krok .kolko {
+      width: 56px; height: 56px; margin: 0 auto 22px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--czern); border: 2px solid var(--ogien); font-family: var(--naglowek); font-size: 1.3rem; color: var(--ogien);
+    }
+    .krok h3 { font-size: 1.3rem; margin-bottom: 8px; }
+    .krok p { color: var(--szary); font-size: .93rem; }
+
+    /* =================== 11. CENNIK =================== */
+    .cennik { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
+    .pakiet { background: var(--czern2); border: 1px solid var(--czern3); border-radius: var(--zaokr); padding: 36px 30px; display: flex; flex-direction: column; }
+    .pakiet h3 { font-size: 1.4rem; }
+    .pakiet .podpis { color: var(--szary); font-size: .9rem; margin-top: 4px; }
+    .pakiet .cena { font-family: var(--naglowek); font-size: 3.2rem; margin: 22px 0 4px; line-height: 1; }
+    .pakiet .cena small { font-family: var(--tekst); font-size: .9rem; color: var(--szary); font-weight: 500; }
+    .pakiet ul { list-style: none; margin: 22px 0 30px; flex: 1; }
+    .pakiet li { padding: 10px 0; border-bottom: 1px solid var(--czern3); font-size: .95rem; color: #d6d6da; display: flex; gap: 10px; }
+    .pakiet li::before { content: "✓"; color: var(--ogien); font-weight: 700; }
+    .pakiet .btn { justify-content: center; }
+    .pakiet.polecany { background: linear-gradient(180deg, #1d1410, var(--czern2) 60%); border-color: var(--ogien); position: relative; transform: scale(1.03); }
+    .pakiet.polecany .wstazka {
+      position: absolute; top: -13px; left: 30px; background: var(--gradient); color: #fff; padding: 4px 14px; border-radius: 4px;
+      font-family: var(--naglowek); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase;
+    }
+
+    /* =================== 12. OPINIE =================== */
+    .opinie { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .opinia { background: var(--czern2); border: 1px solid var(--czern3); border-radius: var(--zaokr); padding: 32px 28px; position: relative; }
+    .opinia::before { content: "“"; position: absolute; top: 6px; right: 22px; font-family: Georgia, serif; font-size: 5rem; color: var(--ogien); opacity: .25; line-height: 1; }
+    .gwiazdki { color: var(--ogien2); letter-spacing: 3px; margin-bottom: 14px; }
+    .opinia p { color: #d6d6da; font-size: .97rem; }
+    .autor { display: flex; gap: 12px; align-items: center; margin-top: 22px; }
+    .autor i { width: 40px; height: 40px; border-radius: 50%; background: var(--czern3); display: grid; place-items: center; font-style: normal; font-weight: 700; color: var(--szary); }
+    .autor b { font-size: .92rem; display: block; }
+    .autor span { font-size: .8rem; color: var(--szary); }
+    .uwaga { font-size: .8rem; color: var(--szary); margin-top: 22px; font-style: italic; }
+
+    /* =================== 13. FAQ =================== */
+    .faq .kontener { display: grid; grid-template-columns: .8fr 1.2fr; gap: 60px; }
+    details { border-bottom: 1px solid var(--czern3); padding: 22px 0; }
+    summary { list-style: none; cursor: pointer; font-family: var(--naglowek); font-size: 1.25rem; text-transform: uppercase; display: flex; justify-content: space-between; gap: 20px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--ogien); font-size: 1.6rem; line-height: 1; transition: transform .3s; }
+    details[open] summary::after { transform: rotate(45deg); }   /* plus obraca się w "x" */
+    details p { color: var(--szary); margin-top: 12px; }
+
+    /* =================== 14. KONTAKT (CTA) =================== */
+    .cta { padding-top: 40px; }
+    .cta-box {
+      position: relative; overflow: hidden; border-radius: 22px; padding: 60px;
+      background: linear-gradient(135deg, #1a1a1d, #0f0f11); border: 1px solid var(--czern3);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 50px;
+    }
+    .cta-box .poswiata { width: 460px; height: 460px; background: rgba(255,77,23,.25); left: -140px; bottom: -200px; }
+    .kanaly { margin-top: 30px; display: grid; gap: 14px; }
+    .kanaly a { display: flex; gap: 14px; align-items: center; color: #d6d6da; font-weight: 600; }
+    .kanaly a span { width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center; background: var(--czern3); }
+    .kanaly a:hover { color: var(--ogien); }
+    form { display: grid; gap: 14px; position: relative; z-index: 1; }
+    .pola { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    input, select, textarea {
+      width: 100%; padding: 15px 16px; border-radius: 8px; border: 1px solid var(--czern3); background: var(--czern);
+      color: var(--bialy); font: inherit; transition: border-color .2s;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ogien); }
+    textarea { min-height: 110px; resize: vertical; }
+    .zgoda { font-size: .8rem; color: var(--szary); }
+    .komunikat { display: none; padding: 14px; border-radius: 8px; background: rgba(46, 204, 113, .12); border: 1px solid #2ecc71; color: #7ee2a8; font-weight: 600; }
+
+    footer { border-top: 1px solid var(--czern3); padding: 34px 0 40px; margin-top: 90px; }
+    footer .kontener { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; color: var(--szary); font-size: .85rem; }
+
+    .zadzwon { display: none; position: fixed; right: 18px; bottom: 18px; z-index: 60; width: 60px; height: 60px; border-radius: 50%; background: var(--gradient); place-items: center; font-size: 1.5rem; box-shadow: 0 10px 30px rgba(255,77,23,.5); }
+
+    /* =================== 15. ANIMACJA POJAWIANIA =================== */
+    /* Elementy z klasą .pokaz są lekko przesunięte i niewidoczne, a JS dodaje .widoczny, gdy wjadą na ekran.
+       Klasa .js na <html> = animacje działają tylko, gdy działa JavaScript (bez JS wszystko jest widoczne). */
+    .js .pokaz { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s ease; }
+    .js .pokaz.widoczny { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {   /* szacunek dla osób, które wyłączyły animacje w systemie */
+      .js .pokaz { opacity: 1; transform: none; transition: none; }
+      .tasma-ruch { animation: none; }
+    }
+
+    /* =================== 16. TELEFON I TABLET =================== */
+    @media (max-width: 960px) {
+      .uslugi { grid-template-columns: 1fr 1fr; }
+      .cennik, .opinie { grid-template-columns: 1fr; }
+      .pakiet.polecany { transform: none; }
+      .faq .kontener, .omnie .kontener, .cta-box { grid-template-columns: 1fr; }
+      .omnie .kontener { gap: 40px; }
+    }
+    @media (max-width: 760px) {
+      section { padding: 80px 0; }
+      .menu { display: none; position: absolute; top: 76px; left: 0; right: 0; flex-direction: column; gap: 22px; padding: 28px 6%; background: rgba(10,10,11,.97); border-bottom: 1px solid var(--czern3); }
+      .menu.otwarte { display: flex; }
+      .burger { display: block; }
+      .hero { min-height: auto; padding-top: 30px; }
+      .hero .kontener { grid-template-columns: 1fr; }
+      .hero .kadr { max-width: 360px; width: 100%; margin: 0 auto; }
+      .odznaka { left: 10px; }
+      .liczby { grid-template-columns: 1fr 1fr; }
+      .liczby div:nth-child(2) { border-right: 0; }
+      .liczby div:nth-child(-n+2) { border-bottom: 1px solid var(--czern3); }
+      .uslugi { grid-template-columns: 1fr; }
+      .proces { grid-template-columns: 1fr; gap: 34px; }
+      .proces::before { display: none; }
+      .atuty, .pola { grid-template-columns: 1fr; }
+      .cta-box { padding: 32px 22px; }
+      .zadzwon { display: grid; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Pasek demo – w wersji dla klienta usuń -->
+  <div class="demo">WERSJA DEMONSTRACYJNA · teksty, ceny i liczby są przykładowe</div>
+
+  <!-- ===================== MENU ===================== -->
+  <header id="naglowek">
+    <nav class="kontener nav">
+      <a href="#start" class="logo"><i>K</i>Krzysztof Burkot</a>
+      <button class="burger" id="burger" aria-label="Menu">☰</button>
+      <ul class="menu" id="menu">
+        <li><a href="#uslugi">Usługi</a></li>
+        <li><a href="#o-mnie">O mnie</a></li>
+        <li><a href="#cennik">Cennik</a></li>
+        <li><a href="#opinie">Opinie</a></li>
+        <li><a href="#kontakt" class="btn glowny">Zapisz się</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero" id="start">
+    <div class="poswiata"></div>
+    <div class="kontener">
+      <div class="pokaz">
+        <span class="etykieta">Trener personalny · Gorlice</span>
+        <h1>Siła to<br><span class="akcent">decyzja.</span><br>Reszta to plan.</h1>
+        <p>Treningi 1:1 i prowadzenie online dla ludzi, którzy chcą wreszcie zobaczyć efekty. Konkretny plan, pilnowanie techniki i wsparcie na każdym etapie.</p>
+        <div class="przyciski">
+          <a href="#kontakt" class="btn glowny">Bezpłatna konsultacja <span class="strzalka">→</span></a>
+          <a href="#cennik" class="btn obrys">Zobacz pakiety</a>
+        </div>
+      </div>
+
+      <!-- Kadr na zdjęcie: tu wstawić <img src="krzychu.jpg" alt="Krzysztof Burkot"> z mocnym, ciemnym zdjęciem z siłowni -->
+      <div class="kadr pokaz">
+        <small>[ zdjęcie trenera ]</small>
+        <div class="sylwetka">
+          <svg viewBox="0 0 100 120" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round">
+            <circle cx="50" cy="22" r="12"/>
+            <path d="M24 112V70c0-16 12-28 26-28s26 12 26 28v42"/>
+            <path d="M14 50h14M72 50h14M10 44v12M90 44v12"/>
+          </svg>
+        </div>
+        <div class="odznaka"><b>1:1</b><span>Indywidualny plan<br>i stała opieka</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TAŚMA (przewijany napis) =====================
+       Treść jest powtórzona 2 razy, żeby animacja mogła kręcić się w kółko bez przerwy. -->
+  <div class="tasma" aria-hidden="true">
+    <div class="tasma-ruch">
+      <span>Trening personalny</span><span>Redukcja</span><span>Siła</span><span>Sprawność</span><span>Prowadzenie online</span><span>Gorlice</span>
+      <span>Trening personalny</span><span>Redukcja</span><span>Siła</span><span>Sprawność</span><span>Prowadzenie online</span><span>Gorlice</span>
+    </div>
+  </div>
+
+  <!-- ===================== LICZBY (wstawić prawdziwe) ===================== -->
+  <section style="padding-bottom:0">
+    <div class="kontener">
+      <div class="liczby pokaz">
+        <div><b class="akcent">X+</b><span>lat doświadczenia</span></div>
+        <div><b class="akcent">XXX+</b><span>przeprowadzonych treningów</span></div>
+        <div><b class="akcent">XX+</b><span>podopiecznych</span></div>
+        <div><b class="akcent">100%</b><span>indywidualnych planów</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== USŁUGI ===================== -->
+  <section id="uslugi">
+    <div class="kontener">
+      <div class="naglowek-sekcji pokaz">
+        <div><span class="etykieta">Usługi</span><h2>Wybierz swój<br><span class="akcent">tryb pracy</span></h2></div>
+        <p class="opis">Każda współpraca zaczyna się od rozmowy o celu, zdrowiu i grafiku. Dopiero potem powstaje plan.</p>
+      </div>
+      <div class="uslugi">
+        <div class="usluga pokaz"><div class="nr">01</div><h3>Trening 1:1</h3><p>Trenujemy razem na siłowni. Pilnuję techniki, tempa i bezpieczeństwa.</p></div>
+        <div class="usluga pokaz"><div class="nr">02</div><h3>Online</h3><p>Plan w telefonie, cotygodniowe raporty i kontakt, gdy masz pytanie.</p></div>
+        <div class="usluga pokaz"><div class="nr">03</div><h3>Redukcja</h3><p>Trening i proste zasady żywienia, które da się utrzymać bez głodówek.</p></div>
+        <div class="usluga pokaz"><div class="nr">04</div><h3>Siła</h3><p>Progresja ciężarów krok po kroku. Mocniejsze ciało na siłowni i w życiu.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== O MNIE ===================== -->
+  <section class="omnie" id="o-mnie">
+    <div class="kontener">
+      <div class="kadr pokaz">
+        <small>[ zdjęcie: Krzysiek przy pracy ]</small>
+        <div class="sylwetka"><svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><line x1="22" y1="50" x2="78" y2="50"/><rect x="10" y="34" width="10" height="32" rx="2"/><rect x="80" y="34" width="10" height="32" rx="2"/></svg></div>
+      </div>
+      <div class="pokaz">
+        <span class="etykieta">O mnie</span>
+        <h2>Cześć,<br>jestem <span class="akcent">Krzysiek</span></h2>
+        <p class="opis">Trenuję ludzi w Gorlicach i okolicy. Każdego podopiecznego prowadzę indywidualnie, bez gotowych schematów z internetu. [ tu krótka, prawdziwa historia Krzycha ]</p>
+        <p class="cytat">„Nie musisz być gotowy. Wystarczy, że zaczniesz.”</p>
+        <ul class="atuty">
+          <li>[ Certyfikat trenera personalnego ]</li>
+          <li>Plan dopasowany do zdrowia i grafiku</li>
+          <li>Wsparcie także między treningami</li>
+          <li>Początkujący i zaawansowani</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PROCES ===================== -->
+  <section>
+    <div class="kontener">
+      <div class="pokaz" style="text-align:center;margin-bottom:60px">
+        <span class="etykieta">Jak zaczynamy</span>
+        <h2>4 kroki do <span class="akcent">efektów</span></h2>
+      </div>
+      <div class="proces">
+        <div class="krok pokaz"><div class="kolko">01</div><h3>Kontakt</h3><p>Formularz, telefon albo wiadomość na Facebooku.</p></div>
+        <div class="krok pokaz"><div class="kolko">02</div><h3>Konsultacja</h3><p>Bezpłatna rozmowa o celu i możliwościach.</p></div>
+        <div class="krok pokaz"><div class="kolko">03</div><h3>Plan</h3><p>Dostajesz plan skrojony pod siebie.</p></div>
+        <div class="krok pokaz"><div class="kolko">04</div><h3>Postęp</h3><p>Mierzymy wyniki i poprawiamy plan.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CENNIK (ceny przykładowe) ===================== -->
+  <section id="cennik" style="background:var(--czern2)">
+    <div class="kontener">
+      <div class="naglowek-sekcji pokaz">
+        <div><span class="etykieta">Cennik</span><h2>Pakiety</h2></div>
+        <p class="opis">Ceny są przykładowe. Ostateczne ustali trener.</p>
+      </div>
+      <div class="cennik">
+        <div class="pakiet pokaz">
+          <h3>Start</h3><div class="podpis">Pojedynczy trening</div>
+          <div class="cena">XX zł <small>/ 60 min</small></div>
+          <ul><li>Trening 1:1</li><li>Korekta techniki</li><li>Wskazówki na kolejne dni</li></ul>
+          <a href="#kontakt" class="btn obrys">Zapytaj</a>
+        </div>
+        <div class="pakiet polecany pokaz">
+          <span class="wstazka">Najczęściej wybierany</span>
+          <h3>Progres</h3><div class="podpis">8 treningów w miesiącu</div>
+          <div class="cena">XXX zł <small>/ miesiąc</small></div>
+          <ul><li>8 treningów 1:1</li><li>Plan na dni bez trenera</li><li>Kontakt na czacie</li><li>Pomiary co 4 tygodnie</li></ul>
+          <a href="#kontakt" class="btn glowny">Wybieram</a>
+        </div>
+        <div class="pakiet pokaz">
+          <h3>Online</h3><div class="podpis">Prowadzenie zdalne</div>
+          <div class="cena">XXX zł <small>/ miesiąc</small></div>
+          <ul><li>Plan w aplikacji</li><li>Raport co tydzień</li><li>Korekta planu</li></ul>
+          <a href="#kontakt" class="btn obrys">Zapytaj</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== OPINIE (tylko prawdziwe, za zgodą) ===================== -->
+  <section id="opinie">
+    <div class="kontener">
+      <div class="naglowek-sekcji pokaz">
+        <div><span class="etykieta">Opinie</span><h2>Mówią <span class="akcent">podopieczni</span></h2></div>
+      </div>
+      <div class="opinie">
+        <div class="opinia pokaz"><div class="gwiazdki">★★★★★</div><p>[ Miejsce na prawdziwą opinię, np. z Facebooka, za zgodą autora. ]</p><div class="autor"><i>?</i><div><b>Imię klienta</b><span>np. redukcja</span></div></div></div>
+        <div class="opinia pokaz"><div class="gwiazdki">★★★★★</div><p>[ Druga opinia. Najlepiej z konkretem: ile kg, jaki wynik, jak się czuje. ]</p><div class="autor"><i>?</i><div><b>Imię klienta</b><span>np. siła</span></div></div></div>
+        <div class="opinia pokaz"><div class="gwiazdki">★★★★★</div><p>[ Trzecia opinia. Można dodać zdjęcie „przed i po”, jeśli klient się zgodzi. ]</p><div class="autor"><i>?</i><div><b>Imię klienta</b><span>np. online</span></div></div></div>
+      </div>
+      <p class="uwaga">Na stronie publikuj tylko prawdziwe opinie, za zgodą autorów.</p>
+    </div>
+  </section>
+
+  <!-- ===================== FAQ ===================== -->
+  <section class="faq" style="background:var(--czern2)">
+    <div class="kontener">
+      <div class="pokaz"><span class="etykieta">FAQ</span><h2>Masz<br><span class="akcent">pytania?</span></h2><p class="opis">Jeśli nie ma tu odpowiedzi, po prostu napisz.</p></div>
+      <div class="pokaz">
+        <details><summary>Nigdy nie ćwiczyłem. Dam radę?</summary><p>Tak. Zaczynamy od Twojego poziomu, a obciążenie zwiększamy stopniowo.</p></details>
+        <details><summary>Gdzie są treningi?</summary><p>[ Nazwa siłowni i adres w Gorlicach ]. Prowadzenie online działa z dowolnego miejsca.</p></details>
+        <details><summary>Czy pomagasz z dietą?</summary><p>Daję proste zasady żywienia. Przy chorobach lub szczegółowej diecie polecam dietetyka.</p></details>
+        <details><summary>Kiedy zobaczę efekty?</summary><p>Samopoczucie zwykle poprawia się po kilku tygodniach. Sylwetka wymaga więcej czasu i regularności.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== KONTAKT ===================== -->
+  <section class="cta" id="kontakt">
+    <div class="kontener">
+      <div class="cta-box pokaz">
+        <div class="poswiata"></div>
+        <div style="position:relative;z-index:1">
+          <span class="etykieta">Kontakt</span>
+          <h2>Pierwszy krok<br><span class="akcent">jest darmowy</span></h2>
+          <p class="opis">Napisz, jaki masz cel. Odezwę się w ciągu 24 godzin i umówimy bezpłatną konsultację.</p>
+          <div class="kanaly">
+            <a href="tel:+48000000000"><span>📞</span>+48 000 000 000</a>
+            <a href="#"><span>📘</span>[ Facebook – link do profilu ]</a>
+            <a href="#"><span>📍</span>Gorlice, [ siłownia ]</a>
+          </div>
+        </div>
+        <!-- Formularz: w makiecie niczego nie wysyła (patrz JavaScript na dole) -->
+        <form id="formularz">
+          <div class="pola"><input type="text" placeholder="Imię" required><input type="tel" placeholder="Telefon" required></div>
+          <select required>
+            <option value="">Co Cię interesuje?</option>
+            <option>Trening 1:1</option><option>Prowadzenie online</option><option>Redukcja</option><option>Siła</option>
+          </select>
+          <textarea placeholder="Twój cel w kilku słowach"></textarea>
+          <label class="zgoda"><input type="checkbox" required style="width:auto;margin-right:8px">Zgadzam się na kontakt w sprawie treningów.</label>
+          <button class="btn glowny" type="submit" style="justify-content:center">Wyślij zgłoszenie <span class="strzalka">→</span></button>
+          <div class="komunikat" id="komunikat">Dzięki! To makieta, więc wiadomość nie została wysłana.</div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="kontener">
+      <span>© 2026 Krzysztof Burkot · Trener personalny Gorlice</span>
+      <span>Strona demonstracyjna</span>
+    </div>
+  </footer>
+
+  <a href="tel:+48000000000" class="zadzwon" aria-label="Zadzwoń">📞</a>
+
+  <!-- ===================== JAVASCRIPT ===================== -->
+  <script>
+    // 0. Znacznik "JS działa" – włącza animacje z sekcji 15 CSS
+    document.documentElement.classList.add('js');
+
+    // 1. Menu na telefonie: ☰ pokazuje/chowa listę, klik w link ją zamyka
+    const menu = document.getElementById('menu');
+    document.getElementById('burger').addEventListener('click', () => menu.classList.toggle('otwarte'));
+    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('otwarte')));
+
+    // 2. Menu dostaje ciemne tło dopiero po przewinięciu strony o 40 px
+    const naglowek = document.getElementById('naglowek');
+    const sprawdzScroll = () => naglowek.classList.toggle('przewiniete', window.scrollY > 40);
+    window.addEventListener('scroll', sprawdzScroll); sprawdzScroll();
+
+    // 3. Animacja pojawiania: IntersectionObserver "patrzy", kiedy element wjeżdża na ekran,
+    //    i wtedy dodaje mu klasę .widoczny (CSS robi resztę). unobserve = animacja tylko raz.
+    // Zabezpieczenie: stara przeglądarka bez IntersectionObserver = pokaż wszystko od razu
+    if (!('IntersectionObserver' in window)) document.documentElement.classList.remove('js');
+    else {
+    const obserwator = new IntersectionObserver(wpisy => {
+      wpisy.forEach(w => { if (w.isIntersecting) { w.target.classList.add('widoczny'); obserwator.unobserve(w.target); } });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.pokaz').forEach((el, i) => {
+      el.style.transitionDelay = (i % 4) * 80 + 'ms';   // karty w rzędzie pojawiają się jedna po drugiej
+      obserwator.observe(el);
+    });
+    }
+
+    // 4. Formularz: zatrzymujemy wysyłkę i pokazujemy komunikat.
+    //    W wersji docelowej tu podpina się darmową usługę (np. Formspree / Netlify Forms).
+    document.getElementById('formularz').addEventListener('submit', e => {
+      e.preventDefault();
+      document.getElementById('komunikat').style.display = 'block';
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
